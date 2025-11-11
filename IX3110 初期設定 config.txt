@@ -1,0 +1,98 @@
+LAN RJ45
+GiO 0.0 WAN DHCP
+GiO 1.0 LAN 1
+GiO 2.0 LAN 1
+GiO 3.0 LAN 1
+
+SFP
+GiO 4.0
+
+
+VLAN 1 192.168.1.1/24
+       192.168.1.50-192.168.1.254
+dfault-gate 192.168.1.1
+dns 1.1.1.1
+
+
+
+username tamatexinn password plain 1 **********
+
+ip dhcp enable
+
+proxy-dns ip enbale
+
+bridge irb enable
+
+interface gigaethernet0.0
+ ip address dhcp receive-default
+ no shutdown
+でGiO 0.0がDHCPでip gateway dns を拾ってくる
+確認 show ip interface gigaethernet0.0
+
+<NAPT setting>
+interface gigaethernet0.0
+ ip napt enable
+
+
+<DHCP　profile>
+ip dhcp profile local-dhcp
+ assignable-range 192,168.1.50 192.168.1.254
+ dns-server 192.168.1.1
+ exit
+write memory
+
+interface gigaethernet0.1
+ description WAN1
+ auto-connect
+ ip address ipcp
+ ip tcp adjust-mss auto
+ ip napt hairpinning
+ no shutdown
+ exit
+write memory
+
+
+interface bvi1
+ ip address 192.168.1.1/24
+ ip proxy-arp
+ ip dhcp binding local-dhcp
+ bridge-group 1
+ no shutdown
+
+
+interface gigaethernet1.0
+ bridge-group 1
+ no shutdown
+ exit
+
+
+interface gigaethernet2.0
+ bridge-group 1
+ no shutdown
+ exit
+
+interface gigaethernet3.0
+ bridge-group 1
+ no shutdown
+ exit
+
+ip route default gigaethernet0.1
+
+interface Loopback0.0
+ no ip address
+
+interface Null0.0
+ no ip address
+
+web-console system information
+ o wan1 gigaethernet0.1
+
+
+
+
+<ntp setting>
+show ntp
+
+
+<ntp server setting>
+netp ip enable
